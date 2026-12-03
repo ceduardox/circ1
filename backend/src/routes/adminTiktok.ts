@@ -212,6 +212,7 @@ export async function adminTiktokRoutes(app: FastifyInstance) {
   const createCreatorSchema = z.object({
     name: z.string().min(1, 'El nombre del creador es obligatorio').max(255),
     tiktokUrl: z.string().max(500).optional().nullable(),
+    creatorRate: z.number().min(0).max(100).optional(),
     status: z.enum(['PENDIENTE', 'ACEPTADO', 'ACTIVO']).default('PENDIENTE'),
   });
 
@@ -226,7 +227,7 @@ export async function adminTiktokRoutes(app: FastifyInstance) {
     }
 
     const creator = await prisma.tikTokCreator.create({
-      data: { campaignId: campaign.id, name: body.name.trim(), tiktokUrl: body.tiktokUrl?.trim() || null, status: body.status },
+      data: { campaignId: campaign.id, name: body.name.trim(), tiktokUrl: body.tiktokUrl?.trim() || null, creatorRate: body.creatorRate ?? 0, status: body.status },
     });
 
     // Avisa al alumno por push de que le asignaron un creador.
@@ -252,6 +253,7 @@ export async function adminTiktokRoutes(app: FastifyInstance) {
   const updateCreatorSchema = z.object({
     name: z.string().min(1).max(255).optional(),
     tiktokUrl: z.string().max(500).optional().nullable(),
+    creatorRate: z.number().min(0).max(100).optional(),
     status: z.enum(['PENDIENTE', 'ACEPTADO', 'ACTIVO']).optional(),
   });
 
@@ -266,6 +268,7 @@ export async function adminTiktokRoutes(app: FastifyInstance) {
       data: {
         ...(body.name !== undefined ? { name: body.name.trim() } : {}),
         ...(body.tiktokUrl !== undefined ? { tiktokUrl: body.tiktokUrl?.trim() || null } : {}),
+        ...(body.creatorRate !== undefined ? { creatorRate: body.creatorRate } : {}),
         ...(body.status !== undefined ? { status: body.status } : {}),
       },
     });
@@ -336,7 +339,7 @@ export async function adminTiktokRoutes(app: FastifyInstance) {
     }
 
     const creator = await prisma.tikTokCreator.create({
-      data: { campaignId: campaign.id, name: pool.name || pool.username, tiktokUrl: pool.profileUrl, status: 'PENDIENTE' },
+      data: { campaignId: campaign.id, name: pool.name || pool.username, tiktokUrl: pool.profileUrl, creatorRate: pool.creatorRate || 0, status: 'PENDIENTE' },
     });
     return { creator };
   });
@@ -616,8 +619,18 @@ export async function adminTiktokRoutes(app: FastifyInstance) {
 
     const saleDate = body.saleDate ? new Date(body.saleDate) : new Date();
     const total = Math.round(product.price * body.quantity * 100) / 100;
-    const studentAmount = Math.round(total * product.commissionRate / 100 * 100) / 100;
-    const sponsorAmount = Math.round(total * product.sponsorRate / 100 * 100) / 100;
+
+    // Modelo B: el % del TikToker se descuenta del pool (usuario% + patrocinador%).
+    // El resto se reparte proporcional a los % configurados del producto.
+    const poolPct = product.commissionRate + product.sponsorRate;
+    const poolAmount = Math.round(total * poolPct / 100 * 100) / 100;
+    const creatorPct = Number(creator.creatorRate) || 0;
+    const creatorAmount = Math.round(total * creatorPct / 100 * 100) / 100;
+    const remaining = Math.max(0, Math.round((poolAmount - creatorAmount) * 100) / 100);
+    const studentAmount = poolPct > 0 ? Math.round(remaining * (product.commissionRate / poolPct) * 100) / 100 : 0;
+    const sponsorAmount = poolPct > 0 ? Math.round(remaining * (product.sponsorRate / poolPct) * 100) / 100 : 0;
+    const studentPercent = total > 0 ? Math.round(studentAmount / total * 100 * 100) / 100 : 0;
+    const sponsorPercent = total > 0 ? Math.round(sponsorAmount / total * 100 * 100) / 100 : 0;
 
     const campaign = creator.campaign;
     const user = await prisma.user.findUnique({ where: { id: campaign.userId } });
@@ -629,6 +642,7 @@ export async function adminTiktokRoutes(app: FastifyInstance) {
         productId: product.id,
         quantity: body.quantity,
         unitPrice: product.price,
+        creatorRate: creatorPct,
         saleDate,
         notes: body.notes?.trim() || null,
         commissions: {
@@ -636,14 +650,14 @@ export async function adminTiktokRoutes(app: FastifyInstance) {
             {
               userId: campaign.userId,
               type: 'STUDENT',
-              percent: product.commissionRate,
+              percent: studentPercent,
               amount: studentAmount,
             },
             ...(user?.referrerId
               ? [{
                   userId: user.referrerId,
                   type: 'SPONSOR' as const,
-                  percent: product.sponsorRate,
+                  percent: sponsorPercent,
                   amount: sponsorAmount,
                 }]
               : []),

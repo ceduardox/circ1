@@ -526,7 +526,7 @@ function MobileUserCard({ user, search, busy, onSelect, onAssign, base500, base1
 
 function CampaignDetail({ data, onBack, onRefresh }: { data: any; onBack: () => void; onRefresh: (u: any) => void }) {
   const [showAddCreator, setShowAddCreator] = useState(false);
-  const [newCreator, setNewCreator] = useState({ name: '', tiktokUrl: '', status: 'PENDIENTE' });
+  const [newCreator, setNewCreator] = useState({ name: '', tiktokUrl: '', status: 'PENDIENTE', creatorRate: 0 });
   const [editingCreator, setEditingCreator] = useState<any>(null);
   const [submitting, setSubmitting] = useState(false);
   const [saleForm, setSaleForm] = useState({ creatorId: '', productId: '', quantity: 1, saleDate: new Date().toISOString().slice(0, 10), notes: '' });
@@ -585,7 +585,7 @@ function CampaignDetail({ data, onBack, onRefresh }: { data: any; onBack: () => 
     try {
       await adminTiktokApi.addCreator(user.id, newCreator);
       toast.success('Creador asignado');
-      setNewCreator({ name: '', tiktokUrl: '', status: 'PENDIENTE' });
+      setNewCreator({ name: '', tiktokUrl: '', status: 'PENDIENTE', creatorRate: 0 });
       setShowAddCreator(false);
       const { data: fresh } = await adminTiktokApi.campaign(user.id);
       onRefresh(fresh);
@@ -858,7 +858,7 @@ function CampaignDetail({ data, onBack, onRefresh }: { data: any; onBack: () => 
 
         {showAddCreator && (
           <form onSubmit={addCreator} className="p-5 border-b border-gray-100 dark:border-dark-700 bg-pink-50/40 dark:bg-dark-700/30 space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
                 <Label>Nombre / Usuario del Creador</Label>
                 <Input
@@ -874,6 +874,18 @@ function CampaignDetail({ data, onBack, onRefresh }: { data: any; onBack: () => 
                   placeholder="https://www.tiktok.com/@soycami"
                   value={newCreator.tiktokUrl}
                   onChange={e => setNewCreator({ ...newCreator, tiktokUrl: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Comisión TikToker (%)</Label>
+                <Input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step="0.01"
+                  value={newCreator.creatorRate}
+                  onChange={e => setNewCreator({ ...newCreator, creatorRate: Number(e.target.value) })}
+                  placeholder="20"
                 />
               </div>
               <div>
@@ -923,12 +935,24 @@ function CampaignDetail({ data, onBack, onRefresh }: { data: any; onBack: () => 
                           className="py-1.5 text-xs"
                           placeholder="Link de TikTok"
                         />
+                        <Input
+                          type="number"
+                          min={0}
+                          max={100}
+                          step="0.01"
+                          value={editingCreator.creatorRate ?? 0}
+                          onChange={e => setEditingCreator({ ...editingCreator, creatorRate: Number(e.target.value) })}
+                          className="py-1.5 text-xs !w-24 shrink-0"
+                          placeholder="% TikToker"
+                          title="Comisión del TikToker (%)"
+                        />
                       </div>
                     ) : (
                       <>
                         <p className="text-sm font-bold text-gray-900 dark:text-dark-100">{c.name}</p>
                         <p className="text-xs text-gray-500 dark:text-dark-400 flex items-center gap-1 truncate">
                           <TikTokIcon className="w-3 h-3" /> {handleFromUrl(c.tiktokUrl) ? `@${handleFromUrl(c.tiktokUrl)}` : 'Sin link directo'}
+                          {Number(c.creatorRate) > 0 && <span className="shrink-0"> · TikToker {c.creatorRate}%</span>}
                         </p>
                       </>
                     )}
@@ -940,7 +964,7 @@ function CampaignDetail({ data, onBack, onRefresh }: { data: any; onBack: () => 
                     <Button
                       size="sm"
                       onClick={async () => {
-                        await updateCreator(c.id, { name: editingCreator.name, tiktokUrl: editingCreator.tiktokUrl });
+                        await updateCreator(c.id, { name: editingCreator.name, tiktokUrl: editingCreator.tiktokUrl, creatorRate: Number(editingCreator.creatorRate) || 0 });
                         setEditingCreator(null);
                       }}
                       className="!bg-emerald-600 !text-white"

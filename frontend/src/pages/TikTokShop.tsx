@@ -898,6 +898,9 @@ export function TikTokShopPage() {
               <div className="divide-y divide-gray-100 dark:divide-dark-700">
                 {filteredSales.map((s: any) => {
                   const mine = s.commissions?.find((c: any) => c.type === 'STUDENT');
+                  const sponsor = s.commissions?.find((c: any) => c.type === 'SPONSOR');
+                  const creatorRate = Number(s.creatorRate ?? s.creator?.creatorRate ?? 0);
+                  const total = s.unitPrice * s.quantity;
                   return (
                     <div key={s.id} className="p-4 sm:p-5 flex items-center gap-3.5 hover:bg-gray-50/70 dark:hover:bg-dark-750 transition-colors">
                       <div className="w-12 h-12 rounded-2xl overflow-hidden bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-base font-bold shrink-0 shadow-xs">
@@ -915,7 +918,12 @@ export function TikTokShopPage() {
                         </p>
                         <p className="text-[11px] sm:text-xs text-gray-500 dark:text-dark-400 mt-0.5">
                           {new Date(s.saleDate).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}
-                          {' · Facturado: '}{fmt(s.unitPrice * s.quantity)}
+                          {' · Facturado: '}{fmt(total)}
+                        </p>
+                        <p className="text-[10px] sm:text-[11px] text-gray-400 dark:text-dark-500 mt-1 flex flex-wrap gap-x-2">
+                          <span>Usuario {mine?.percent ?? 0}%</span>
+                          <span>· Patrocinador {sponsor?.percent ?? 0}%</span>
+                          <span>· TikToker {creatorRate}% ({fmt(total * creatorRate / 100)})</span>
                         </p>
                       </div>
 

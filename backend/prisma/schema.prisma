@@ -436,6 +436,7 @@ model TikTokCreator {
   campaignId String              @map("campaign_id")
   name       String
   tiktokUrl  String?             @map("tiktok_url")
+  creatorRate Float              @default(0) @map("creator_rate")
   status     TikTokCreatorStatus @default(PENDIENTE)
   createdAt  DateTime            @default(now()) @map("created_at")
   updatedAt  DateTime            @updatedAt @map("updated_at")
@@ -548,6 +549,7 @@ model TikTokCreatorPool {
   units      Int      @default(0)
   products   Int      @default(0)
   categories String?
+  creatorRate Float   @default(0) @map("creator_rate")
   profileUrl String   @map("profile_url")
   createdAt  DateTime @default(now()) @map("created_at")
 
@@ -616,6 +618,7 @@ model TikTokSale {
   productId  String   @map("product_id")
   quantity   Int      @default(1)
   unitPrice  Float    @map("unit_price")
+  creatorRate Float   @default(0) @map("creator_rate")
   saleDate   DateTime @map("sale_date")
   notes      String?
   createdAt  DateTime @default(now()) @map("created_at")
