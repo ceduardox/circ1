@@ -360,6 +360,12 @@ function UsersTab() {
                             <span>Pack {u.tiktokCampaign.packType}</span>
                             <span className="text-pink-500">·</span>
                             <span>{u.tiktokCampaign._count.creators}/{u.tiktokCampaign.baseCreators + u.tiktokCampaign.extraCreators} creadores</span>
+                            {Number(u.tiktokCampaign.creatorRate) > 0 && (
+                              <>
+                                <span className="text-pink-500">·</span>
+                                <span>TikToker {u.tiktokCampaign.creatorRate}%</span>
+                              </>
+                            )}
                           </div>
                         ) : (
                           <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-gray-100 dark:bg-dark-700 text-gray-400">
@@ -493,7 +499,7 @@ function MobileUserCard({ user, search, busy, onSelect, onAssign, base500, base1
             <MembershipBadge status={user.membershipStatus} />
             {user.tiktokCampaign ? (
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-400">
-                Pack {user.tiktokCampaign.packType} · {user.tiktokCampaign._count.creators}/{user.tiktokCampaign.baseCreators + user.tiktokCampaign.extraCreators}
+                Pack {user.tiktokCampaign.packType} · {user.tiktokCampaign._count.creators}/{user.tiktokCampaign.baseCreators + user.tiktokCampaign.extraCreators}{Number(user.tiktokCampaign.creatorRate) > 0 ? ` · TikToker ${user.tiktokCampaign.creatorRate}%` : ''}
               </span>
             ) : (
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 dark:bg-dark-700 text-gray-500 dark:text-dark-400">Sin campaña</span>
@@ -550,6 +556,9 @@ function CampaignDetail({ data, onBack, onRefresh }: { data: any; onBack: () => 
   const { base500, base1000 } = usePackBaseDefaults();
 
   const { user, campaign, creators, sales, products, pendingCommissions, maxCreators } = data;
+
+  const [globalRate, setGlobalRate] = useState<string>(String(campaign?.creatorRate ?? 0));
+  useEffect(() => { setGlobalRate(String(campaign?.creatorRate ?? 0)); }, [campaign?.creatorRate]);
 
   const isOverLimit = creators.length > maxCreators;
   const userTotal = sales.reduce((s: number, x: any) => s + x.unitPrice * x.quantity, 0);
@@ -632,8 +641,7 @@ function CampaignDetail({ data, onBack, onRefresh }: { data: any; onBack: () => 
     navigator.clipboard.writeText(url).then(() => toast.success('Link copiado')).catch(() => toast.error('No se pudo copiar'));
   };
 
-  const recalcSales = async () => {
-    if (!(await confirm({ title: 'Recalcular comisiones', message: 'Se recalcularán las comisiones de TODAS las ventas de esta campaña con los % actuales (producto y TikToker) y se ajustarán los saldos aprobados. ¿Continuar?', confirmText: 'Sí, recalcular', danger: false }))) return;
+  const doRecalc = async () => {
     setRecalculating(true);
     try {
       const { data } = await adminTiktokApi.recalculateSales(user.id);
@@ -644,6 +652,27 @@ function CampaignDetail({ data, onBack, onRefresh }: { data: any; onBack: () => 
       toast.error(e.response?.data?.error || 'Error al recalcular');
     } finally {
       setRecalculating(false);
+    }
+  };
+
+  const recalcSales = async () => {
+    if (!(await confirm({ title: 'Recalcular comisiones', message: 'Se recalcularán las comisiones de TODAS las ventas de esta campaña con los % actuales (producto y TikToker) y se ajustarán los saldos aprobados. ¿Continuar?', confirmText: 'Sí, recalcular', danger: false }))) return;
+    await doRecalc();
+  };
+
+  const saveGlobalRate = async () => {
+    const val = Number(globalRate);
+    if (!Number.isFinite(val) || val < 0 || val > 100) { toast.error('Indica un % válido (0 a 100)'); setGlobalRate(String(campaign?.creatorRate ?? 0)); return; }
+    if (val === Number(campaign?.creatorRate ?? 0)) return;
+    try {
+      await adminTiktokApi.updatePack(user.id, { creatorRate: val });
+      toast.success('Comisión global actualizada');
+      const { data: fresh } = await adminTiktokApi.campaign(user.id);
+      onRefresh(fresh);
+      const go = await confirm({ title: 'Recuerda recalcular', message: 'La comisión global se guardó. Para aplicar el nuevo % a las ventas YA registradas, pulsa "Recalcular comisiones". ¿Recalcular ahora?', confirmText: 'Recalcular ahora', cancelText: 'Luego', danger: false });
+      if (go) await doRecalc();
+    } catch (e: any) {
+      toast.error(e.response?.data?.error || 'Error al guardar la comisión global');
     }
   };
 
@@ -865,6 +894,11 @@ function CampaignDetail({ data, onBack, onRefresh }: { data: any; onBack: () => 
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5 mr-1">
+              <span className="text-[11px] text-gray-500 dark:text-dark-400">Comisión global TikTokers</span>
+              <Input type="number" min={0} max={100} step="0.01" value={globalRate} onChange={e => setGlobalRate(e.target.value)} onBlur={saveGlobalRate} className="!w-20 !px-2 !py-1.5 text-xs" title="% global para todos los TikTokers de este usuario. Un creador con % propio lo sobrescribe." />
+              <span className="text-[11px] text-gray-400">%</span>
+            </div>
             <Button size="sm" disabled={recalculating} onClick={recalcSales} className="border border-amber-200 dark:border-amber-900/40 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20">
               {recalculating ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />} Recalcular comisiones
             </Button>

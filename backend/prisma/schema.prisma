@@ -418,6 +418,7 @@ model TikTokShopCampaign {
   packType      Int      @default(500) @map("pack_type")
   baseCreators  Int      @default(5) @map("base_creators")
   extraCreators Int      @default(0) @map("extra_creators")
+  creatorRate   Float    @default(0) @map("creator_rate")
   isActive      Boolean  @default(true) @map("is_active")
   productSlots  Json?    @map("product_slots")
   createdAt     DateTime @default(now()) @map("created_at")

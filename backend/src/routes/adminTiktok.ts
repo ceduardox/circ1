@@ -67,7 +67,7 @@ export async function adminTiktokRoutes(app: FastifyInstance) {
         select: {
           id: true, email: true, username: true, firstName: true, lastName: true, country: true,
           membershipStatus: true, membershipExpiresAt: true,
-          tiktokCampaign: { select: { id: true, packType: true, baseCreators: true, extraCreators: true, isActive: true, _count: { select: { creators: true } } } },
+          tiktokCampaign: { select: { id: true, packType: true, baseCreators: true, extraCreators: true, creatorRate: true, isActive: true, _count: { select: { creators: true } } } },
         },
       }),
       prisma.user.count({ where }),
@@ -157,6 +157,7 @@ export async function adminTiktokRoutes(app: FastifyInstance) {
     packType: z.number().int().positive().optional(),
     baseCreators: z.number().int().min(0).max(100).optional(),
     extraCreators: z.number().int().min(0).max(100).optional(),
+    creatorRate: z.number().min(0).max(100).optional(),
   });
 
   app.put('/campaigns/:userId/pack', { preHandler: [authMiddleware, adminMiddleware] }, async (request, reply) => {
@@ -186,6 +187,7 @@ export async function adminTiktokRoutes(app: FastifyInstance) {
         ...(body.packType !== undefined ? { packType: body.packType } : {}),
         ...(base !== undefined ? { baseCreators: base } : {}),
         ...(body.extraCreators !== undefined ? { extraCreators: body.extraCreators } : {}),
+        ...(body.creatorRate !== undefined ? { creatorRate: body.creatorRate } : {}),
       },
     });
 
@@ -624,7 +626,9 @@ export async function adminTiktokRoutes(app: FastifyInstance) {
     // El resto se reparte proporcional a los % configurados del producto.
     const poolPct = product.commissionRate + product.sponsorRate;
     const poolAmount = Math.round(total * poolPct / 100 * 100) / 100;
-    const creatorPct = Number(creator.creatorRate) || 0;
+    const creatorPct = (Number(creator.creatorRate) > 0)
+      ? Number(creator.creatorRate)
+      : (Number(creator.campaign.creatorRate) || 0);
     const creatorAmount = Math.round(total * creatorPct / 100 * 100) / 100;
     const remaining = Math.max(0, Math.round((poolAmount - creatorAmount) * 100) / 100);
     const studentAmount = poolPct > 0 ? Math.round(remaining * (product.commissionRate / poolPct) * 100) / 100 : 0;
@@ -752,7 +756,9 @@ export async function adminTiktokRoutes(app: FastifyInstance) {
       const total = Math.round(sale.unitPrice * sale.quantity * 100) / 100;
       const poolPct = sale.product.commissionRate + sale.product.sponsorRate;
       const poolAmount = Math.round(total * poolPct / 100 * 100) / 100;
-      const creatorPct = Number(sale.creator?.creatorRate) || 0;
+      const creatorPct = Number(sale.creator?.creatorRate) > 0
+        ? Number(sale.creator.creatorRate)
+        : (Number(campaign.creatorRate) || 0);
       const creatorAmount = Math.round(total * creatorPct / 100 * 100) / 100;
       const remaining = Math.max(0, Math.round((poolAmount - creatorAmount) * 100) / 100);
       const studentAmount = poolPct > 0 ? Math.round(remaining * (sale.product.commissionRate / poolPct) * 100) / 100 : 0;
