@@ -732,6 +732,82 @@ export async function adminTiktokRoutes(app: FastifyInstance) {
     return { success: true };
   });
 
+  // Recalcular comisiones de todas las ventas de una campaña con los % actuales
+  // (producto: alumno/patrocinador; creador: comisión del TikToker). Ajusta saldos aprobados.
+  app.post('/campaigns/:userId/recalculate-sales', { preHandler: [authMiddleware, adminMiddleware] }, async (request, reply) => {
+    const { userId } = request.params as { userId: string };
+    const campaign = await prisma.tikTokShopCampaign.findUnique({ where: { userId } });
+    if (!campaign) return reply.code(404).send({ error: 'Este usuario no tiene campaña' });
+
+    const owner = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, referrerId: true } });
+    const referrerId = owner?.referrerId || null;
+
+    const sales = await prisma.tikTokSale.findMany({
+      where: { campaignId: campaign.id },
+      include: { product: true, creator: true, commissions: true },
+    });
+
+    let updated = 0;
+    for (const sale of sales) {
+      const total = Math.round(sale.unitPrice * sale.quantity * 100) / 100;
+      const poolPct = sale.product.commissionRate + sale.product.sponsorRate;
+      const poolAmount = Math.round(total * poolPct / 100 * 100) / 100;
+      const creatorPct = Number(sale.creator?.creatorRate) || 0;
+      const creatorAmount = Math.round(total * creatorPct / 100 * 100) / 100;
+      const remaining = Math.max(0, Math.round((poolAmount - creatorAmount) * 100) / 100);
+      const studentAmount = poolPct > 0 ? Math.round(remaining * (sale.product.commissionRate / poolPct) * 100) / 100 : 0;
+      const sponsorAmount = poolPct > 0 ? Math.round(remaining * (sale.product.sponsorRate / poolPct) * 100) / 100 : 0;
+      const studentPercent = total > 0 ? Math.round(studentAmount / total * 100 * 100) / 100 : 0;
+      const sponsorPercent = total > 0 ? Math.round(sponsorAmount / total * 100 * 100) / 100 : 0;
+
+      const student = sale.commissions.find(c => c.type === 'STUDENT');
+      const sponsor = sale.commissions.find(c => c.type === 'SPONSOR');
+
+      await prisma.$transaction(async (tx) => {
+        const applyDelta = async (receiverId: string, delta: number, note: string) => {
+          if (!delta) return;
+          const u = await tx.user.findUnique({ where: { id: receiverId }, select: { balance: true } });
+          if (!u) return;
+          const next = Math.round((u.balance + delta) * 100) / 100;
+          await tx.user.update({ where: { id: receiverId }, data: { balance: next } });
+          await tx.balanceLog.create({
+            data: { userId: receiverId, type: delta > 0 ? 'credit' : 'debit', amount: Math.abs(delta), balance: next, note },
+          });
+        };
+
+        await tx.tikTokSale.update({ where: { id: sale.id }, data: { creatorRate: creatorPct } });
+
+        if (student) {
+          if (student.status === 'APPROVED') {
+            await applyDelta(student.userId, Math.round((studentAmount - student.amount) * 100) / 100, `Ajuste recálculo comisión TikTok (${sale.product.name})`);
+          }
+          await tx.tikTokCommission.update({ where: { id: student.id }, data: { amount: studentAmount, percent: studentPercent } });
+        } else {
+          await tx.tikTokCommission.create({ data: { saleId: sale.id, userId, type: 'STUDENT', percent: studentPercent, amount: studentAmount, status: 'PENDING' } });
+        }
+
+        if (referrerId) {
+          if (sponsor) {
+            if (sponsor.status === 'APPROVED') {
+              await applyDelta(sponsor.userId, Math.round((sponsorAmount - sponsor.amount) * 100) / 100, `Ajuste recálculo comisión sponsor TikTok (${sale.product.name})`);
+            }
+            await tx.tikTokCommission.update({ where: { id: sponsor.id }, data: { amount: sponsorAmount, percent: sponsorPercent } });
+          } else {
+            await tx.tikTokCommission.create({ data: { saleId: sale.id, userId: referrerId, type: 'SPONSOR', percent: sponsorPercent, amount: sponsorAmount, status: 'PENDING' } });
+          }
+        } else if (sponsor) {
+          if (sponsor.status === 'APPROVED') {
+            await applyDelta(sponsor.userId, -sponsor.amount, `Ajuste recálculo: se quita comisión sponsor TikTok (${sale.product.name})`);
+          }
+          await tx.tikTokCommission.delete({ where: { id: sponsor.id } });
+        }
+      });
+      updated++;
+    }
+
+    return { success: true, sales: updated };
+  });
+
   // ─── Comisiones pendientes (para aprobar) ───
   app.get('/commissions/pending', { preHandler: [authMiddleware, adminMiddleware] }, async () => {
     const commissions = await prisma.tikTokCommission.findMany({

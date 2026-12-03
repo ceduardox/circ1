@@ -231,6 +231,7 @@ export const adminTiktokApi = {
   deleteCreator: (id: string) => api.delete(`/admin/tiktok/creators/${id}`),
   creatorPool: (params?: any) => api.get('/admin/tiktok/creator-pool', { params }),
   assignFromPool: (userId: string, poolId: string) => api.post(`/admin/tiktok/campaigns/${userId}/creators/from-pool`, { poolId }),
+  recalculateSales: (userId: string) => api.post(`/admin/tiktok/campaigns/${userId}/recalculate-sales`),
   products: () => api.get('/admin/tiktok/products'),
   createProduct: (data: any) => api.post('/admin/tiktok/products', data),
   updateProduct: (id: string, data: any) => api.put(`/admin/tiktok/products/${id}`, data),

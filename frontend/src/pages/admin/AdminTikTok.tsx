@@ -5,7 +5,7 @@ import {
   Package, Music, DollarSign, ExternalLink, Users, ShoppingBag, ChevronLeft,
   ChevronRight, ChevronDown, Mail, MapPin, Crown, X, FolderOpen, Film,
   Upload, Sparkles, Zap, Flame, ShieldAlert, Eye, TrendingUp, Check, Layers,
-  Filter, Play, ArrowRight, Video, Image as ImageIcon, Copy
+  Filter, Play, ArrowRight, Video, Image as ImageIcon, Copy, RefreshCw
 } from 'lucide-react';
 import { adminTiktokApi, adminBusinessApi } from '@/services/api';
 import { TikTokAvatar } from '@/components/TikTokAvatar';
@@ -542,6 +542,7 @@ function CampaignDetail({ data, onBack, onRefresh }: { data: any; onBack: () => 
   const [poolAssigning, setPoolAssigning] = useState<string | null>(null);
   const [poolDetail, setPoolDetail] = useState<any>(null);
   const [perfCreator, setPerfCreator] = useState<any>(null);
+  const [recalculating, setRecalculating] = useState(false);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [planSlots, setPlanSlots] = useState<string[]>([]);
   const [planPicker, setPlanPicker] = useState<number | null>(null);
@@ -629,6 +630,21 @@ function CampaignDetail({ data, onBack, onRefresh }: { data: any; onBack: () => 
 
   const copyLink = (url: string) => {
     navigator.clipboard.writeText(url).then(() => toast.success('Link copiado')).catch(() => toast.error('No se pudo copiar'));
+  };
+
+  const recalcSales = async () => {
+    if (!(await confirm({ title: 'Recalcular comisiones', message: 'Se recalcularán las comisiones de TODAS las ventas de esta campaña con los % actuales (producto y TikToker) y se ajustarán los saldos aprobados. ¿Continuar?', confirmText: 'Sí, recalcular', danger: false }))) return;
+    setRecalculating(true);
+    try {
+      const { data } = await adminTiktokApi.recalculateSales(user.id);
+      toast.success(`Recalculadas ${data.sales} ventas`);
+      const { data: fresh } = await adminTiktokApi.campaign(user.id);
+      onRefresh(fresh);
+    } catch (e: any) {
+      toast.error(e.response?.data?.error || 'Error al recalcular');
+    } finally {
+      setRecalculating(false);
+    }
   };
 
   const updateCreator = async (id: string, patch: any) => {
@@ -849,6 +865,9 @@ function CampaignDetail({ data, onBack, onRefresh }: { data: any; onBack: () => 
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" disabled={recalculating} onClick={recalcSales} className="border border-amber-200 dark:border-amber-900/40 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20">
+              {recalculating ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />} Recalcular comisiones
+            </Button>
             <Button size="sm" onClick={() => { setPoolOpen(true); loadPool({ page: 1 }); }} className="border border-gray-200 dark:border-dark-600 text-gray-600 dark:text-dark-300"><Search className="w-4 h-4" /> Elegir de la base</Button>
             <ButtonPrimary size="sm" onClick={() => setShowAddCreator(!showAddCreator)} className="!bg-pink-600 !border-0">
               <Plus className="w-4 h-4" /> Asignar Creador
