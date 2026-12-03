@@ -2,10 +2,19 @@ import { InputHTMLAttributes, TextareaHTMLAttributes, forwardRef } from 'react';
 import { clsx } from 'clsx';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
-  ({ className, type = 'text', ...props }, ref) => (
+  ({ className, type = 'text', onFocus, ...props }, ref) => (
     <input
       ref={ref}
       type={type}
+      onFocus={(e) => {
+        onFocus?.(e);
+        if (type === 'number') {
+          // Al enfocar un numérico, selecciona todo para que al escribir reemplace
+          // el valor por defecto (ej. 0) en lugar de escribir después.
+          const el = e.currentTarget;
+          setTimeout(() => { try { el.select(); } catch { /* noop */ } }, 0);
+        }
+      }}
       className={clsx(
         'w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-800',
         'text-gray-900 dark:text-dark-100 placeholder-gray-400 dark:placeholder-dark-400',
