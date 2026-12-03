@@ -362,6 +362,19 @@ export function EarningsPage() {
               </div>
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/40">
+                <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">Comisiones TikTok (acumuladas)</p>
+                <p className="text-lg font-black text-emerald-700 dark:text-emerald-400">{fmt(earnings.tiktokTotal ?? 0)}</p>
+                <p className="text-[10px] text-emerald-600/80 dark:text-emerald-400/70">Ya incluidas en tu saldo retirable</p>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/40">
+                <p className="text-[11px] text-amber-700 dark:text-amber-400 font-medium">TikTok pendientes de aprobar</p>
+                <p className="text-lg font-black text-amber-700 dark:text-amber-400">{fmt(earnings.tiktokPending ?? 0)}</p>
+                <p className="text-[10px] text-amber-600/80 dark:text-amber-400/70">Se suman al saldo al aprobarse</p>
+              </div>
+            </div>
+
             {hasPending ? (
               <div className="flex items-start gap-3.5 p-4 sm:p-5 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl">
                 <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-600 flex items-center justify-center shrink-0">

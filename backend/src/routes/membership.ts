@@ -523,11 +523,19 @@ export async function membershipRoutes(app: FastifyInstance) {
     const dailyAgg = await prisma.dailyEarning.aggregate({ where: { userId }, _sum: { amount: true } });
     const dailyTotal = dailyAgg._sum.amount ?? 0;
 
+    // Comisiones de TikTok Shop (se acreditan al balance al aprobarse).
+    const tiktokApproved = await prisma.tikTokCommission.aggregate({ where: { userId, status: 'APPROVED' }, _sum: { amount: true } });
+    const tiktokPending = await prisma.tikTokCommission.aggregate({ where: { userId, status: 'PENDING' }, _sum: { amount: true } });
+    const tiktokTotal = tiktokApproved._sum.amount ?? 0;
+    const tiktokPendingTotal = tiktokPending._sum.amount ?? 0;
+
     return {
       balance: user?.balance ?? 0,
-      totalEarned: (totalEarned._sum.amount ?? 0) + dailyTotal,
+      totalEarned: (totalEarned._sum.amount ?? 0) + dailyTotal + tiktokTotal,
       dailyTotal,
-      pendingApproval: pending._sum.amount ?? 0,
+      tiktokTotal,
+      tiktokPending: tiktokPendingTotal,
+      pendingApproval: (pending._sum.amount ?? 0) + tiktokPendingTotal,
       retainedTotal: retainedTotal._sum.amount ?? 0,
       commissions,
       retained,
