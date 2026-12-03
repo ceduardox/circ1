@@ -993,11 +993,11 @@ function CampaignDetail({ data, onBack, onRefresh }: { data: any; onBack: () => 
                           min={0}
                           max={100}
                           step="0.01"
-                          value={editingCreator.creatorRate ?? 0}
+                          value={Number(editingCreator.creatorRate) > 0 ? editingCreator.creatorRate : (Number(campaign?.creatorRate) || 0)}
                           onChange={e => setEditingCreator({ ...editingCreator, creatorRate: Number(e.target.value) })}
                           className="py-1.5 text-xs !w-24 shrink-0"
                           placeholder="% TikToker"
-                          title="Comisión del TikToker (%)"
+                          title="Comisión del TikToker (%). Si está en el global, se muestra el global; escribe otro valor para sobrescribirlo."
                         />
                       </div>
                     ) : (
@@ -1005,7 +1005,11 @@ function CampaignDetail({ data, onBack, onRefresh }: { data: any; onBack: () => 
                         <p className="text-sm font-bold text-gray-900 dark:text-dark-100">{c.name}</p>
                         <p className="text-xs text-gray-500 dark:text-dark-400 flex items-center gap-1 truncate">
                           <TikTokIcon className="w-3 h-3" /> {handleFromUrl(c.tiktokUrl) ? `@${handleFromUrl(c.tiktokUrl)}` : 'Sin link directo'}
-                          {Number(c.creatorRate) > 0 && <span className="shrink-0"> · TikToker {c.creatorRate}%</span>}
+                          {(() => {
+                            const eff = Number(c.creatorRate) > 0 ? Number(c.creatorRate) : (Number(campaign?.creatorRate) || 0);
+                            if (eff <= 0) return null;
+                            return <span className="shrink-0"> · TikToker {eff}%{Number(c.creatorRate) > 0 ? '' : ' (global)'}</span>;
+                          })()}
                         </p>
                       </>
                     )}
