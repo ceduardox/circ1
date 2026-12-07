@@ -10,7 +10,7 @@ import {
   Flame, Trophy, ChevronRight, Users, BookOpen, Target, CheckCircle,
   Crown, Snowflake, Gem, Footprints, CalendarCheck, PenLine, Brain, Shield, Heart,
   TrendingUp, Sparkles, Zap, ArrowRight, Lock, Check, RefreshCw, Calendar,
-  CheckCircle2, Play, Star, ShieldCheck, Award, Layers
+  CheckCircle2, Play, Star, ShieldCheck, Award, Layers, Film
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -575,10 +575,10 @@ export function DashboardPage() {
                   <Sparkles className="w-4 h-4 text-amber-500" />
                   <span>Tus Caminos de Crecimiento</span>
                 </h3>
-                <span className="text-xs text-gray-400 dark:text-dark-500">3 áreas activas</span>
+                <span className="text-xs text-gray-400 dark:text-dark-500">4 áreas activas</span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 {/* Entrenamiento */}
                 <Link to={`/day/${currentDay?.dayNumber || 1}`} className="block group">
                   <div className="bg-white dark:bg-dark-800 rounded-3xl border border-gray-200/80 dark:border-dark-700 shadow-sm p-4 flex items-center gap-3.5 hover:shadow-md hover:-translate-y-0.5 hover:border-sky-300 dark:hover:border-sky-800 transition-all">
@@ -627,6 +627,23 @@ export function DashboardPage() {
                       <p className="text-xs text-gray-500 dark:text-dark-400 truncate mt-0.5">Invita y gana comisiones</p>
                       <span className="inline-flex items-center gap-1 mt-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                         Mi Equipo
+                      </span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-gray-300 dark:text-dark-500 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                  </div>
+                </Link>
+
+                {/* Curso: Editor de Video */}
+                <Link to="/curso-editor-video" className="block group">
+                  <div className="bg-white dark:bg-dark-800 rounded-3xl border border-gray-200/80 dark:border-dark-700 shadow-sm p-4 flex items-center gap-3.5 hover:shadow-md hover:-translate-y-0.5 hover:border-fuchsia-300 dark:hover:border-fuchsia-800 transition-all">
+                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-pink-600 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-md shadow-fuchsia-500/20">
+                      <Film className="w-5 h-5 text-white" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-bold text-gray-900 dark:text-dark-100 text-sm">Editor de Video</p>
+                      <p className="text-xs text-gray-500 dark:text-dark-400 truncate mt-0.5">Curso · $160</p>
+                      <span className="inline-flex items-center gap-1 mt-1 text-[11px] font-bold text-fuchsia-600 dark:text-fuchsia-400">
+                        Ver curso
                       </span>
                     </div>
                     <ChevronRight className="w-4 h-4 text-gray-300 dark:text-dark-500 group-hover:translate-x-0.5 transition-transform shrink-0" />

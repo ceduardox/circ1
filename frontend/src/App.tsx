@@ -29,6 +29,7 @@ import { ContentMaterialsPage } from '@/pages/ContentMaterials';
 import { MyVideoPage } from '@/pages/MyVideo';
 import { ContractsPage } from '@/pages/Contracts';
 import { SignContractPage } from '@/pages/SignContract';
+import { CourseVideoEditorPage } from '@/pages/CourseVideoEditor';
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboard';
 import { AdminDaysPage } from '@/pages/admin/AdminDays';
 import { AdminDayDetailPage } from '@/pages/admin/AdminDayDetail';
@@ -112,6 +113,7 @@ function App() {
             <Route path="/earnings/daily" element={<DailyEarningsPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/vip-pro" element={<VipProPage />} />
+            <Route path="/curso-editor-video" element={<CourseVideoEditorPage />} />
             <Route path="/tiktok-shop" element={<TikTokShopPage />} />
             <Route path="/contenido" element={<ContentMaterialsPage />} />
             <Route path="/videos" element={<MyVideoPage />} />
