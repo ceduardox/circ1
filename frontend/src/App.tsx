@@ -84,6 +84,7 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/firmar/:token" element={<SignContractPage />} />
+          <Route path="/curso-editor-video" element={<CourseVideoEditorPage />} />
 
           <Route element={
             <div className="min-h-screen bg-gray-50 dark:bg-dark-900 text-gray-900 dark:text-dark-100 flex flex-col">
@@ -113,7 +114,6 @@ function App() {
             <Route path="/earnings/daily" element={<DailyEarningsPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/vip-pro" element={<VipProPage />} />
-            <Route path="/curso-editor-video" element={<CourseVideoEditorPage />} />
             <Route path="/tiktok-shop" element={<TikTokShopPage />} />
             <Route path="/contenido" element={<ContentMaterialsPage />} />
             <Route path="/videos" element={<MyVideoPage />} />

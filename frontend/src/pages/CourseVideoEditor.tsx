@@ -4,7 +4,6 @@ import {
   Star, ArrowRight, ExternalLink, Music, Subtitles, Zap, Crown, Users, BookOpen,
   DollarSign, Clapperboard, Smartphone, ChevronLeft, ShieldCheck
 } from 'lucide-react';
-import { PageHeader } from '@/components/ui';
 
 const PAYMENT_URL = 'https://whop.com/checkout/plan_w0YkjJkDlASx2/?session=chs_VkwhSwYhHn2sKC';
 
@@ -35,10 +34,23 @@ const forWho = [
 
 export function CourseVideoEditorPage() {
   return (
-    <div className="space-y-8 animate-fade-in">
-      <Link to="/dashboard" className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-dark-400 hover:text-gray-800 dark:hover:text-dark-100">
-        <ChevronLeft className="w-4 h-4" /> Volver al inicio
-      </Link>
+    <div className="min-h-screen bg-gray-50 dark:bg-dark-900 text-gray-900 dark:text-dark-100">
+      <header className="bg-white/90 dark:bg-dark-900/90 backdrop-blur border-b border-gray-200/70 dark:border-dark-700">
+        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2">
+            <img src="/images/logo.png" alt="Círculo 1" className="h-8 w-auto" />
+          </Link>
+          <div className="flex items-center gap-3">
+            <Link to="/login" className="text-xs font-semibold text-gray-600 dark:text-dark-300 hover:text-gray-900 dark:hover:text-white">Iniciar sesión</Link>
+            <a href={PAYMENT_URL} target="_blank" rel="noopener noreferrer" className="px-3.5 py-2 rounded-xl bg-fuchsia-600 text-white text-xs font-bold hover:bg-fuchsia-500 transition-colors">Comprar</a>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-5xl mx-auto px-4 py-6 space-y-8 animate-fade-in">
+        <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-dark-400 hover:text-gray-800 dark:hover:text-dark-100">
+          <ChevronLeft className="w-4 h-4" /> Volver al inicio
+        </Link>
 
       {/* HERO */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-700 via-fuchsia-700 to-pink-600 text-white shadow-xl">
@@ -158,6 +170,7 @@ export function CourseVideoEditorPage() {
       <p className="text-center text-[11px] text-gray-400 dark:text-dark-500">
         Pago procesado de forma segura por Whop. Al comprar aceptas las condiciones del curso.
       </p>
+      </div>
     </div>
   );
 }
