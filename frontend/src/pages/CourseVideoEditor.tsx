@@ -46,7 +46,7 @@ const includes = [
   {
     icon: TrendingUp,
     title: 'Videos pensados para vender',
-    desc: 'Estructura sencilla de 3 pasos (gancho, valor y cierre) para presentar productos y oportunidades dentro de Círculo 1.',
+    desc: 'Estructura sencilla de 3 pasos (gancho, valor y cierre) para presentar productos y oportunidades dentro de Código 1.',
   },
 ];
 
@@ -113,7 +113,7 @@ const modules = [
   },
   {
     number: '06',
-    title: 'Proyecto práctico: tu primer video para Círculo 1',
+    title: 'Proyecto práctico: tu primer video para Código 1',
     duration: '4 lecciones',
     summary: 'Aplica todo lo aprendido editando un video completo de principio a fin.',
     lessons: [
@@ -136,7 +136,7 @@ const codigo1 = [
   'Crea el contenido de tus propios productos y de tu marca sin depender de terceros.',
   'Promociona tu tienda de TikTok Shop con videos claros, cortos y bien editados.',
   'Construye una marca personal constante que atrae clientes y nuevos referidos.',
-  'Monetiza como creador y afiliado aplicando lo aprendido dentro de Círculo 1.',
+  'Monetiza como creador y afiliado aplicando lo aprendido dentro de Código 1.',
   'Complementa tu equipo enseñando una base simple y replicable de creación de video.',
   'Edita demostraciones y reseñas de suplementos y productos de Ryztor en minutos.',
 ];
@@ -144,7 +144,7 @@ const codigo1 = [
 const forWho = [
   'Principiantes absolutos que nunca han editado un video y quieren aprender paso a paso.',
   'Emprendedores que desean grabar y editar sus propios videos con el celular.',
-  'Miembros de Círculo 1 que buscan producir contenido constante para TikTok Shop y redes.',
+  'Miembros de Código 1 que buscan producir contenido constante para TikTok Shop y redes.',
   'Creadores que ya suben videos pero quieren mejorar cortes, subtítulos, audio y ritmo.',
 ];
 
@@ -188,7 +188,7 @@ export function CourseVideoEditorPage() {
       <header className="sticky top-0 z-30 bg-white/90 dark:bg-dark-900/90 backdrop-blur-md border-b border-gray-200/70 dark:border-dark-700">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5">
-            <img src="/images/logo.png" alt="Círculo 1" className="h-8 w-auto" />
+            <img src="/images/logo.png" alt="Código 1" className="h-8 w-auto" />
           </Link>
 
           <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-gray-600 dark:text-dark-300">
@@ -497,7 +497,7 @@ export function CourseVideoEditorPage() {
           </div>
         </section>
 
-        {/* APLICACIÓN EN CÍRCULO 1 + IMAGEN CREADORA UGC */}
+        {/* APLICACIÓN EN CÓDIGO 1 + IMAGEN CREADORA UGC */}
         <section
           id="aplicacion"
           className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 border border-white/10 shadow-xl"
@@ -506,7 +506,7 @@ export function CourseVideoEditorPage() {
           <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
             <div className="lg:col-span-7 space-y-4">
               <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-amber-300">
-                <Crown className="w-4 h-4" /> Aplícalo directo en Círculo 1
+                <Crown className="w-4 h-4" /> Aplícalo directo en Código 1
               </div>
               <h2 className="text-xl sm:text-3xl font-black leading-tight">
                 Lo que editas en CapCut lo conviertes en ventas reales
@@ -658,7 +658,7 @@ export function CourseVideoEditorPage() {
 
         <footer className="pt-2 pb-6 text-center space-y-2">
           <p className="text-[11px] text-gray-400 dark:text-dark-500">
-            Pago procesado de forma segura por Whop · Curso Básico de Edición de Video con CapCut · Círculo 1.
+            Pago procesado de forma segura por Whop · Curso Básico de Edición de Video con CapCut · Código 1.
           </p>
         </footer>
       </div>

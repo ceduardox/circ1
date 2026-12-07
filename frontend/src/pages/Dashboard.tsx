@@ -633,14 +633,14 @@ export function DashboardPage() {
                   </div>
                 </Link>
 
-                {/* Curso: Editor de Video */}
+                {/* Curso: CapCut */}
                 <Link to="/curso-editor-video" className="block group">
                   <div className="bg-white dark:bg-dark-800 rounded-3xl border border-gray-200/80 dark:border-dark-700 shadow-sm p-4 flex items-center gap-3.5 hover:shadow-md hover:-translate-y-0.5 hover:border-fuchsia-300 dark:hover:border-fuchsia-800 transition-all">
                     <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-pink-600 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-md shadow-fuchsia-500/20">
                       <Film className="w-5 h-5 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-bold text-gray-900 dark:text-dark-100 text-sm">Editor de Video</p>
+                      <p className="font-bold text-gray-900 dark:text-dark-100 text-sm">CapCut</p>
                       <p className="text-xs text-gray-500 dark:text-dark-400 truncate mt-0.5">Curso · $160</p>
                       <span className="inline-flex items-center gap-1 mt-1 text-[11px] font-bold text-fuchsia-600 dark:text-fuchsia-400">
                         Ver curso
